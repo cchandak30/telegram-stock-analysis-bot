@@ -130,32 +130,50 @@ Other paths, roughly by effort:
 
 ![Example technical analysis chart](docs/example_chart.png)
 
-**Text reply (AI-written, grounded in the computed data above):**
+**Text reply (AI-written, grounded verbatim in the computed data — no invented numbers,
+verified by diffing against the underlying JSON before shipping this prompt):**
 
-> **1. Trend & Structure**
-> The current regime is an uptrend, with a mixed EMA alignment. The swing
-> structure is characterized by higher highs and higher lows, indicating a
-> developing trend. The ADX is 19.9, suggesting a developing trend strength.
+> **PART 1 — Factual Breakdown**
 >
-> **2. Key Support & Resistance**
-> Key levels include resistance at 3339.3, 2595.0, and 2383.2, and support at
-> 2300.1, 2231.0, and 1976.8. A hold above 2300.1 would maintain the current
-> uptrend, while a break below 2231.0 could weaken the trend.
+> **1. Trend & Structure**: The current regime is an "Uptrend" with "mixed" EMA
+> alignment, characterized by "higher highs & higher lows". The ADX is 19.9,
+> indicating a "developing" trend strength.
 >
-> **3. Momentum**
-> The RSI (14) is 52.8, indicating a neutral momentum state. The MACD is in a
-> bearish state, with the MACD below the signal line. Volume is 0.6x the
-> 20-period average, suggesting below-average participation.
+> **2. Key Support & Resistance**: Resistance levels are at 3339.3, 2595.0, and
+> 2383.2. Support levels are at 2300.1, 2231.0, and 1976.8. A hold above the
+> support levels, particularly 2300.1, would suggest continued strength, while
+> a break below could indicate weakness.
 >
-> **4. Chart Patterns**
-> A Double Bottom pattern is forming, with a key level at 2614.0 — this would
-> be confirmed with a close above that level. An Ascending Channel is also
-> present.
+> **3. Momentum**: The RSI_14 is 52.8, which is neutral. The MACD state is
+> "bearish" as it is below the signal line. Volume is 0.6x the 20-period
+> average, indicating lower than average trading activity.
 >
-> **5. Summary**
-> An uptrend with developing strength, neutral momentum, and a forming Double
-> Bottom pattern. A break above 2595 or below 2231 would be the next
-> significant development.
+> **4. Chart Patterns**: A "Double Bottom" pattern is detected with a key
+> level at 2614.0 — bullish but not confirmed until a close above 2614.0
+> occurs. An "Ascending Channel" pattern is also present.
+>
+> **## AI Analyst's Read**
+>
+> Given the uptrend regime and the presence of higher highs and higher lows,
+> the overall trend structure suggests a bullish bias. However, the mixed EMA
+> alignment and developing trend strength, as indicated by the ADX of 19.9,
+> introduce some uncertainty. The neutral RSI and bearish MACD state also
+> suggest a need for caution. The lower-than-average volume could indicate a
+> lack of conviction in the current trend.
+>
+> The detected Double Bottom (key level 2614.0) increases the likelihood of a
+> bullish move if confirmed. The critical levels to watch are the support at
+> 2300.1 and resistance at 2595.0 — a close above 2595.0, especially with a
+> move above 2614.0, would increase the probability of further upside. A break
+> below 2300.1 could signal a reversal, at least in the near term.
+>
+> Overall, while there are bullish signals, the setup is conditional and
+> requires further confirmation — particularly volume and the MACD state
+> turning bullish — to strengthen the case for a continued uptrend.
+
+Note the second part is a genuine synthesis (weighing confluence and divergence
+across signals), not a repeat of the itemized list — while still staying hedged
+and conditional throughout, with no buy/sell instruction or price target.
 
 ---
 
