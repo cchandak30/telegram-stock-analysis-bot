@@ -20,9 +20,21 @@ AI-written technical read.
     key permits. This is on you to confirm; it isn't something I can verify.
 - **No user ever sees or needs your AngelOne credentials.** They only talk to
   the bot; your `.env` never leaves the server it runs on.
-- **The AI step only narrates numbers already computed** (trend, levels,
-  patterns) — it's instructed not to invent anything, including a buy/sell
-  call. It's not a source of additional trading signal.
+- **The AI step reasons over numbers already computed** (trend, levels,
+  patterns), not a source of additional trading signal itself. It writes two
+  parts: an itemized factual breakdown, then a distinct "AI Analyst's Read"
+  that synthesizes confluence/divergence across the signals — but every
+  number in both parts must come verbatim from the computed data (verified by
+  diffing AI output against the underlying summary in testing), and it never
+  gives a buy/sell call or unconditional price target.
+- **No vision, no live news — tested, not just unimplemented.** Sending a
+  chart image to this Groq account's models fails outright (no working vision
+  model available). `groq/compound`'s built-in web-search tool 403s the
+  moment it tries to actually search. Both were verified empirically before
+  being left out — see the main `README.md` for details. Don't work around
+  this by prompting harder for "recent news"; no LLM can know real events
+  from the last 7 days without genuine retrieval, and it will confidently
+  fabricate headlines instead of admitting it doesn't know.
 
 ## 1. Create the bot (you have to do this — it needs your Telegram account)
 

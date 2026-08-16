@@ -18,7 +18,11 @@ any individual stock — not a fixed list), does the following on request:
 3. Detects textbook chart patterns (Double Top/Bottom, Head & Shoulders,
    Triangles, Channels) using rule-based geometry on swing points
 4. Sends that **structured, already-computed data** to an LLM (Groq,
-   free tier) with instructions to narrate it — not to invent it
+   free tier), which writes it up in two parts: an itemized factual
+   breakdown, then a distinct synthesis section — reading the confluence and
+   divergence across signals the way an experienced trader would reason
+   out loud, rationally and conditionally, never inventing a number that
+   isn't in the data
 5. Replies with an annotated chart image and the written analysis
 
 ```
@@ -26,12 +30,18 @@ User: RELIANCE
 Bot:  [chart image]
       RELIANCE — 1310.00 (Uptrend, ADX 19.9)
 
+      PART 1 — Factual Breakdown
       1. Trend & Structure
       The current regime is an uptrend, with higher highs and higher lows...
 
       2. Key Support & Resistance
       Resistance at 1341, 1385... Support at 1301, 1290...
       ...
+
+      ## AI Analyst's Read
+      Given the uptrend and the confluence of [signal A] with [signal B],
+      this suggests... though [signal C] introduces some caution. A close
+      above 1385 would increase the probability of...
 ```
 
 **This is not investment advice.** It describes chart structure — trend,
@@ -78,10 +88,17 @@ flowchart TD
 |---|---|
 | **Telegram, not a web UI** | No public deployment surface for broker credentials to leak into. Users only ever talk to Telegram — the AngelOne session lives entirely server-side and no user needs, sees, or handles it. |
 | **One shared AngelOne session, not per-user auth** | SmartAPI access is tied to one personal account. The simplest safe model is: the bot operator's account serves read-only market data to Telegram users, protected by a per-chat cooldown (25s) and a concurrency cap (2 simultaneous analyses) so a burst of requests can't get the operator's account rate-limited or flagged. |
-| **Rule-based analysis, LLM only narrates** | Trend/levels/patterns are computed deterministically in Python and handed to the LLM as data it's instructed not to contradict. This avoids the LLM hallucinating price levels or patterns that aren't there — the numbers in the reply are always traceable back to the computation, not the model's imagination. |
-| **Groq for the LLM step** | OpenAI-compatible, fast (Llama models), and has a free tier — appropriate for a narration task that doesn't require frontier-model reasoning, since the model is constrained to restating already-computed structured data. |
+| **Rule-based analysis, LLM only narrates/synthesizes** | Trend/levels/patterns are computed deterministically in Python. The LLM's system prompt requires every number in its output to come verbatim from that computed JSON — verified in practice by diffing the AI's response against the ground-truth summary field by field (support/resistance levels, RSI, ADX, MACD state, every pattern's key level) with zero mismatches in testing. The LLM adds a second, distinct "AI Analyst's Read" section — genuine synthesis (confluence/divergence across signals), not just a repeat of the list — but it's still constrained to the same given data, using hedged/conditional language rather than certainty, and it never gives a buy/sell instruction or unconditional price target. |
+| **Groq for the LLM step** | OpenAI-compatible, fast (Llama models), and has a free tier — appropriate here since the model is constrained to reasoning over already-computed structured data rather than needing frontier-level capability. |
 | **Plotly + kaleido for chart rendering** | Plotly gives a full-featured candlestick chart (EMAs, S/R lines, swing markers, pattern overlays) in a few lines; kaleido exports it to a static PNG since Telegram can't render interactive HTML. |
 | **Long-polling, not a webhook** | No public HTTPS endpoint, no port to expose, no TLS cert to manage — the bot just makes outbound calls to Telegram's API. Trades a small amount of latency for zero networking setup. |
+
+### Capabilities considered and deliberately left out (for now)
+
+Two things came up as natural extensions — "have it read the chart image directly" and "pull recent news" — and both were tested empirically against this Groq account rather than assumed:
+
+- **Vision (reading the chart image itself):** tested sending an image to three different models on this account. Every one either rejected image content outright (text-only) or returned "model not found" for the one vision-capable model ID that exists on Groq. **No working vision path on this account right now.** If added later, the chart image should be treated as a secondary, qualitative "gestalt" input at most — vision LLMs are known to misread exact numbers off charts, so the deterministic levels computed in Python should stay authoritative, never overridden by what a vision model thinks it sees.
+- **Live news (last 7 days):** `groq/compound` advertises a built-in web-search tool. Tested it directly — a trivial reasoning query ("what is 2+2") succeeds, but any query that requires the search tool to actually fire returns a 413 error, consistently, across both `compound` and `compound-mini`. **Web search does not currently work on this account's tier.** More importantly: no LLM can know real news from the last 7 days from training data alone (that's always after any model's knowledge cutoff) — so this must never be added by just prompting harder, only by wiring in a real retrieval step (e.g. Google News RSS, or a dedicated news API). Prompting an LLM for "recent news" without real retrieval risks confidently fabricated headlines, which would be actively worse than no news feature at all in a trading context.
 
 ### If you want to move this to the cloud
 
